@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direkty · Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14100d;--card:#1e1813;--line:#35291f;--text:#f5ece0;--mut:#a8998a;--amber:#f2b266;--amber2:#e8844a;--blue:#7cb7ff;--green:#7fd6a0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--text);background:var(--bg) radial-gradient(900px 420px at 50% -140px,rgba(242,178,102,.2),transparent)}
+h1,h2,.logo{font-family:Fraunces,Georgia,serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.logo{font-size:22px;font-weight:700}.logo i{font-style:normal;filter:drop-shadow(0 0 8px var(--amber))}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.auth{max-width:420px;margin:7vh auto 0}
+.auth h1{font-size:30px;margin:0 0 4px}
+.tabs{display:flex;gap:6px;background:#120e0b;border-radius:12px;padding:4px;margin:18px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);padding:9px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--text)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,textarea{width:100%;background:#120e0b;border:1px solid var(--line);border-radius:11px;padding:11px 13px;color:var(--text);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--amber);border-color:transparent}
+.btn{border:0;border-radius:11px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:#2a1a0c;background:linear-gradient(135deg,var(--amber),var(--amber2));transition:.15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+a.btn{display:inline-block;text-decoration:none}
+.btn.full{width:100%;margin-top:18px;padding:12px}
+.err{color:#ff8f8f;font-size:14px;min-height:20px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:16px}.stat b{display:block;font:700 30px Fraunces,serif}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:99px;padding:7px 14px;font:inherit;cursor:pointer}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.order{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--c)}
+.order.new{--c:var(--amber)}.order.accepted{--c:var(--blue)}.order.done{--c:var(--green)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 10px;border-radius:99px}
+.prod{font:600 19px Fraunces,serif}
+.order a{color:var(--amber);text-decoration:none}
+.empty{text-align:center;padding:50px 10px;color:var(--mut)}
+.box{margin-top:12px;padding:12px;border-radius:11px;background:#120e0b;word-break:break-all;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:520px){.stat b{font-size:24px}.stat{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="auth" class="auth" hidden>
+  <div class="logo"><i>🕯</i> Direkty</div>
+  <div class="card" style="margin-top:18px">
+    <h1>Замовлення з Instagram</h1>
+    <div class="mut">Бот приймає замовлення в Direct, а ви керуєте ними тут.</div>
+    <div class="tabs"><button id="t-login" class="on">Вхід</button><button id="t-reg">Реєстрація магазину</button></div>
+    <form id="form">
+      <div id="reg" hidden>
+        <label>Назва магазину</label><input name="name">
+        <label>Контактний телефон для клієнтів</label><input name="phone" placeholder="099 000 00 00">
+        <label>Про магазин (для бота)</label><textarea name="description" rows="2" placeholder="Аромосвічки, доставка Новою поштою"></textarea>
+      </div>
+      <label>Email</label><input name="email" type="email" required>
+      <label>Пароль</label><input name="password" type="password" minlength="8" required>
+      <div class="err" id="err"></div>
+      <button class="btn full" id="go">Увійти</button>
+    </form>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <div class="top">
+    <div><div class="logo"><i>🕯</i> <span id="shop"></span></div><div class="mut" id="sub"></div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost" id="inv">+ Менеджер</button><button class="btn ghost" id="out">Вийти</button></div>
+  </div>
+  <div class="box" id="invbox" hidden></div>
+  <div class="card" id="ig" style="margin-top:16px" hidden></div>
+  <div class="stats" id="stats" style="margin-top:16px"></div>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="list"></div>
+</section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,method='GET',body){
+  const r=await fetch(path,{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(typeof d.detail==='string'?d.detail:'Перевірте введені дані'),{status:r.status});
+  return d;
+}
+const ST={new:'Нове',accepted:'Прийнято',done:'Виконано'};
+const NEXT={new:['accepted','Прийняти'],accepted:['done','Виконано ✓'],done:['accepted','Повернути']};
+let orders=[],filter='all',timer;
+
+let isReg=false;
+function mode(reg){isReg=reg;$('#reg').hidden=!reg;$('#t-reg').classList.toggle('on',reg);$('#t-login').classList.toggle('on',!reg);$('#go').textContent=reg?'Створити магазин':'Увійти';$('#err').textContent='';$('#reg input[name=name]').required=reg}
+$('#t-login').onclick=()=>mode(false);$('#t-reg').onclick=()=>mode(true);
+$('#form').onsubmit=async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  try{await api(isReg?'/api/register':'/api/login','POST',f);start()}catch(x){$('#err').textContent=x.message}
+};
+
+function render(){
+  const c={new:0,accepted:0,done:0};orders.forEach(o=>c[o.status]=(c[o.status]||0)+1);
+  $('#stats').innerHTML=Object.keys(ST).map(k=>`<div class="card stat"><span class="mut">${ST[k]}</span><b style="color:var(${k==='new'?'--amber':k==='accepted'?'--blue':'--green'})">${c[k]||0}</b></div>`).join('');
+  $('#filters').innerHTML=[['all','Усі']].concat(Object.entries(ST)).map(([k,v])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${v}</button>`).join('');
+  const rows=orders.filter(o=>filter==='all'||o.status===filter);
+  $('#list').innerHTML=rows.length?rows.map(o=>{
+    const n=NEXT[o.status]||NEXT.new,t=new Date(o.created_at).toLocaleString('uk-UA',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<div class="card order ${esc(o.status)}"><div class="row"><span class="mut">№${o.id} · ${t}</span><span class="badge">${ST[o.status]||esc(o.status)}</span></div>
+    <div class="prod">${esc(o.product)} × ${o.quantity}</div>
+    <div>${esc(o.customer_name)}<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+    <div class="mut">${esc(o.address)}</div>
+    <button class="btn ${o.status==='done'?'ghost':''}" data-id="${o.id}" data-s="${n[0]}">${n[1]}</button></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">🕯<br>Тут з’являтимуться замовлення з Instagram</div>';
+}
+$('#filters').onclick=e=>{if(e.target.dataset.f){filter=e.target.dataset.f;render()}};
+$('#list').onclick=async e=>{
+  const b=e.target.closest('button[data-id]');if(!b)return;
+  b.disabled=true;
+  try{await api('/api/orders/'+b.dataset.id,'PATCH',{status:b.dataset.s});await load()}catch(x){alert(x.message);b.disabled=false}
+};
+$('#inv').onclick=async()=>{
+  const box=$('#invbox');box.hidden=false;
+  try{const d=await api('/api/invite','POST');box.innerHTML='Посилання для менеджера (діє 7 днів, одноразове):<br><a style="color:var(--amber)" href="'+esc(d.link)+'">'+esc(d.link)+'</a>'}catch(x){box.textContent=x.message}
+};
+$('#out').onclick=async()=>{await api('/api/logout','POST');clearInterval(timer);show(false)};
+
+async function load(){try{orders=await api('/api/orders');render()}catch(x){if(x.status===401)show(false)}}
+function show(on){$('#app').hidden=!on;$('#auth').hidden=on}
+async function start(){
+  try{
+    const me=await api('/api/me');
+    $('#shop').textContent=me.name;$('#sub').textContent='Замовлення з Instagram Direct';
+    const q=new URLSearchParams(location.search).get('ig');
+    $('#ig').hidden=false;
+    $('#ig').innerHTML=me.connected?'✅ Instagram підключено <a class="btn ghost" style="margin-left:10px" href="/api/instagram/connect">Перепідключити</a>'
+      :'<b>Підключіть Instagram</b><div class="mut" style="margin:4px 0 12px">Потрібен професійний акаунт (Business або Creator). Після підключення бот одразу відповідає клієнтам.</div><a class="btn" href="/api/instagram/connect">Підключити Instagram</a>'+(q==='error'?'<div class="err">Не вдалося підключити, спробуйте ще раз.</div>':'');
+    if(q)history.replaceState(null,'','/');
+    show(true);await load();clearInterval(timer);timer=setInterval(load,15000);
+  }catch(x){show(false)}
+}
+start();
+</script>
+</body>
+</html>
